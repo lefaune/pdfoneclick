@@ -27,10 +27,21 @@ jobs:
           if ($ref -match '^v(\d+\.\d+\.\d+)') {
             $ver = $Matches[1]
           } else {
-            $ver = "0.3.0"
+            $ver = "0.4.2"
           }
           echo "msi_version=$ver" >> $env:GITHUB_OUTPUT
           Write-Host "MSI version: $ver"
+
+      - name: Sync AppVersion in pdfoneclick.ps1 (preserve UTF-8 BOM)
+        shell: powershell
+        run: |
+          $ver = "${{ steps.version.outputs.msi_version }}"
+          $path = (Resolve-Path "windows\app\pdfoneclick.ps1").Path
+          $content = [System.IO.File]::ReadAllText($path, [System.Text.Encoding]::UTF8)
+          $updated = [regex]::Replace($content, '(\$AppVersion\s*=\s*")[^"]+(")', "`${1}$ver`${2}")
+          $utf8Bom = New-Object System.Text.UTF8Encoding($true)
+          [System.IO.File]::WriteAllText($path, $updated, $utf8Bom)
+          Write-Host "Synced AppVersion to $ver"
 
       - name: Download official PdfSharp.dll from NuGet
         shell: powershell
