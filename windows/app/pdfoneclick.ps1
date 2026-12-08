@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
     PDFOneClick — Fusionner des PDF, couper des pages et convertir des images en PDF en un clic droit sous Windows.
