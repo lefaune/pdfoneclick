@@ -1,142 +1,144 @@
-# PDFOneClick
+<div align="center">
 
-**Fusionner des PDF, découper des pages et transformer des images en PDF d'un simple clic droit sous Windows.**
+# 📄✨ PDFOneClick
 
-- **100 % gratuit et open source**
-- **Aucun mot de passe administrateur nécessaire**
-- **Aucune dépendance à installer** (fonctionne directement sur Windows 10 et Windows 11)
-- **Zéro `.exe` maison** (scripts en texte clair + bibliothèque officielle `PdfSharp.dll`, pour éviter les faux positifs antivirus / SmartScreen)
+### Fusionner des PDF, découper des pages et transformer des images en PDF d'un simple clic droit sous Windows !
 
----
+<br/>
 
-## Sommaire
+[![Télécharger PDFOneClick pour Windows](https://img.shields.io/badge/%E2%AC%87%EF%B8%8F_T%C3%A9l%C3%A9charger_PDFOneClick_(Windows)-PDFOneClick--Setup.msi-10B981?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/lefaune/pdfoneclick/releases/latest/download/PDFOneClick-Setup.msi)
 
-1. [Guide pour les secrétaires et utilisateurs](#1-guide-pour-les-secrétaires-et-utilisateurs)
-   - [Installer PDFOneClick (en 3 étapes)](#installer-pdfoneclick-en-3-étapes)
-   - [Comment l'utiliser au quotidien](#comment-lutiliser-au-quotidien)
-   - [Comment désinstaller PDFOneClick](#comment-désinstaller-pdfoneclick)
-2. [Guide technique pour les personnels informatiques / DSI](#2-guide-technique-pour-les-personnels-informatiques--dsi)
-   - [Architecture et sécurité](#architecture-et-sécurité)
-   - [Fichiers installés et clés de registre modifiées](#fichiers-installés-et-clés-de-registre-modifiées)
-   - [Déploiement et désinstallation silencieux (GPO / script d'ouverture de session)](#déploiement-et-désinstallation-silencieux-gpo--script-douverture-de-session)
-   - [Compilation et tests automatisés](#compilation-et-tests-automatisés)
+<br/>
+
+![Windows 10 & 11](https://img.shields.io/badge/Windows-10_%26_11-0078D6?style=flat-square&logo=windows&logoColor=white)
+![Sans droits admin](https://img.shields.io/badge/Droits_admin-Non_requis-10B981?style=flat-square)
+![100% Hors-ligne](https://img.shields.io/badge/Confidentialit%C3%A9-100%25_local_%26_hors--ligne-6366F1?style=flat-square)
+![Gratuit & Open Source](https://img.shields.io/badge/Prix-100%25_gratuit-F59E0B?style=flat-square)
+
+</div>
 
 ---
 
-# 1. Guide pour les secrétaires et utilisateurs
+## 🧭 Accès rapide
 
-Cette partie explique pas à pas comment installer, utiliser et retirer PDFOneClick sur votre ordinateur de travail, **sans avoir besoin d'appeler l'informatique ni de mot de passe administrateur**.
-
-## Installer PDFOneClick (en 2 clics)
-
-1. Allez sur la page [**Releases**](../../releases) et téléchargez **`PDFOneClick-Setup.msi`** (un seul petit fichier d'environ 250 Ko).
-2. **Double-cliquez sur `PDFOneClick-Setup.msi`** : l'installation se termine toute seule en quelques secondes, **sans mot de passe administrateur** et **sans rien dézipper** !
-
-> **Si Windows affiche un écran bleu « Windows a protégé votre ordinateur »** : ne vous inquiétez pas, c'est tout à fait normal pour un petit outil gratuit qui n'a pas de licence payante Microsoft. Cliquez simplement sur **« Informations complémentaires »**, puis sur **« Exécuter quand même »**. Ce message n'apparaît qu'une seule fois à l'installation, plus jamais ensuite.
-
-> **Mises à jour** : à tout moment, ouvrez **PDFOneClick** depuis le Menu Démarrer et cliquez sur **« Vérifier les mises à jour »** pour savoir si une nouvelle version est disponible.
-
-## Comment l'utiliser au quotidien
-
-Vos documents d'origine ne sont **jamais modifiés ni supprimés** : PDFOneClick crée toujours un nouveau fichier à côté.
-
-### Fusionner plusieurs PDF en un seul
-1. Sélectionnez **2 fichiers PDF ou plus** (en maintenant la touche `Ctrl` ou `Maj`).
-2. Faites un **clic droit** → **« Fusionner les PDF (PDFOneClick) »**.
-3. Un nouveau fichier `<nom_du_premier_fichier>_fusion.pdf` apparaît aussitôt dans le même dossier (dans l'ordre logique : `doc1`, `doc2`, `doc10`).
-
-### Couper un PDF / extraire des pages
-1. Faites un **clic droit** sur le fichier PDF → **« Couper / Extraire des pages (PDFOneClick) »**.
-2. Une petite fenêtre vous indique le nombre total de pages :
-   - **Pour extraire toutes les pages une par une (le plus courant)** : ne tapez rien et appuyez directement sur **Entrée** (ou cliquez sur *Couper / Extraire*). Un dossier `<nom>_pages` est créé et s'ouvre tout seul avec chaque page séparée !
-   - **Pour choisir des pages précises** : tapez par exemple :
-     - `1-3, 4-6` → crée 2 fichiers PDF (pages 1 à 3, et pages 4 à 6)
-     - `2, 5, 8` → extrait uniquement les pages 2, 5 et 8
-     - `3-` → extrait de la page 3 jusqu'à la fin
-   - Vous pouvez aussi cocher **« Regrouper toutes les pages choisies dans un seul PDF »** si vous voulez tout réunir dans un seul fichier.
-
-### Transformer une ou plusieurs images en PDF
-1. Sélectionnez **une photo / image** (`.jpg`, `.png`, `.bmp`, `.gif`, `.tif`) ou **plusieurs images à la fois**.
-2. Faites un **clic droit** → **« Convertir en PDF (PDFOneClick) »**.
-3. Un fichier PDF propre est créé immédiatement à côté (si vous avez sélectionné plusieurs images, elles sont réunies dans un seul PDF, une image par page, dans le bon sens automatiquement).
-
-> **Astuce si vous êtes sur Windows 11** : le nouveau menu clic droit de Windows 11 cache certaines options. Si vous ne voyez pas PDFOneClick tout de suite, cliquez sur **« Afficher plus d'options »** tout en bas du menu (ou faites **Maj + Clic droit** directement).
-
-## Comment désinstaller PDFOneClick
-
-Vous pouvez désinstaller PDFOneClick proprement à tout moment, **de 3 façons au choix** (au plus pratique pour vous) :
-
-- **Méthode 1 (la plus simple, même sans le ZIP)** : ouvrez le **Menu Démarrer** → recherchez **PDFOneClick** → cliquez dessus → cliquez sur le bouton **« Désinstaller »**.
-- **Méthode 2 (comme n'importe quel logiciel Windows)** : ouvrez **Paramètres Windows → Applications → Applications installées** → recherchez **PDFOneClick** → **Désinstaller**.
-- **Méthode 3 (depuis le dossier téléchargé)** : double-cliquez sur **`Desinstaller_PDFOneClick.bat`** (ou cliquez sur *Désinstaller* dans `Installer_PDFOneClick.bat`).
+- 👩‍💼 [**Vous êtes secrétaire ou utilisateur ?** → Guide simple d'installation et d'utilisation](#-1-guide-simple-pour-les-secrétaires-et-utilisateurs)
+- 🛠️ [**Vous êtes personnel informatique / DSI ?** → Documentation technique et déploiement](#-2-guide-technique-pour-les-personnels-informatiques--dsi)
 
 ---
 
-# 2. Guide technique pour les personnels informatiques / DSI
+# 👩‍💼 1. Guide simple pour les secrétaires et utilisateurs
 
-## Architecture et sécurité
+> 😊 **Rassurez-vous** : vous n'avez besoin **d'aucun mot de passe administrateur**, **d'aucun logiciel supplémentaire**, et vos fichiers d'origine ne sont **jamais modifiés ni effacés** !
 
-PDFOneClick a été conçu pour les environnements contraints (établissements scolaires, collectivités, postes sans droits administrateur) :
+---
 
-- **Aucun binaire compilé maison (pas de `.exe` PyInstaller)** : évite les faux positifs heuristiques (ransomware/trojan) et les blocages SmartScreen sur les postes utilisateurs.
+## 🚀 Installer PDFOneClick en 2 clics
+
+1. **Cliquez sur le gros bouton vert ci-dessus** (ou [ici pour télécharger `PDFOneClick-Setup.msi`](https://github.com/lefaune/pdfoneclick/releases/latest/download/PDFOneClick-Setup.msi) — un seul petit fichier d'environ 250 Ko).
+2. **Double-cliquez sur le fichier téléchargé `PDFOneClick-Setup.msi`** : l'installation se termine toute seule en 3 secondes, sans rien dézipper et sans fenêtre noire !
+
+### 🛡️ Si Windows affiche un écran bleu « Windows a protégé votre ordinateur » — pas de panique !
+
+> [!NOTE]
+> **Pourquoi ce message peut apparaître ?**
+> Lorsque vous téléchargez un programme gratuit sur Internet, Windows affiche par défaut un écran bleu *SmartScreen* (« Éditeur inconnu ») simplement parce que le projet n'a pas acheté de certificat payant chez Microsoft. **Ce n'est pas un virus** : tout le code de PDFOneClick est public, transparent et 100 % hors-ligne.
+>
+> **Que faire ? (une seule fois)**
+> 1. Cliquez sur le petit lien **« Informations complémentaires »** sur l'écran bleu.
+> 2. Cliquez ensuite sur le bouton **« Exécuter quand même »**.
+>
+> ✅ **C'est tout !** Ce message n'apparaîtra **plus jamais** ensuite lorsque vous utiliserez le clic droit au quotidien.
+>
+> 💡 *Astuce : si un collègue ou votre référent informatique vous transmet `PDFOneClick-Setup.msi` par **clé USB** ou via le **dossier partagé de l'établissement**, cet écran bleu ne s'affiche même pas !*
+
+---
+
+## ✨ Les 3 outils disponibles dans votre clic droit
+
+| Outil | Comment faire ? | Résultat |
+| :--- | :--- | :--- |
+| 🟣 **Fusionner plusieurs PDF** | Sélectionnez **2 PDF ou plus** (`Ctrl` ou `Maj`) → **Clic droit** → **« Fusionner les PDF (PDFOneClick) »** | Crée un nouveau fichier `<nom>_fusion.pdf` dans l'ordre logique (`doc1`, `doc2`, `doc10`) |
+| 🟠 **Couper / Extraire des pages** | **Clic droit** sur **1 PDF** → **« Couper / Extraire des pages (PDFOneClick) »** → appuyez sur **Entrée** | Extrait chaque page **une par une** dans un sous-dossier `<nom>_pages` (et l'ouvre automatiquement !) |
+| 🟢 **Images → PDF** | Sélectionnez **1 ou plusieurs photos** (`.jpg`, `.png`, `.bmp`, `.gif`, `.tif`) → **Clic droit** → **« Convertir en PDF (PDFOneClick) »** | Crée un PDF propre aux bonnes dimensions (avec remise à l'endroit automatique des photos de téléphone) |
+
+### ✂️ Astuce pour choisir des pages précises lors du découpage
+Dans la petite fenêtre qui s'ouvre quand vous coupez un PDF :
+- **Laissez vide + Entrée** → extrait toutes les pages **une par une** (le cas le plus courant).
+- **`1-3, 4-6`** → crée 2 fichiers PDF (pages 1 à 3, et pages 4 à 6).
+- **`2, 5, 8`** → extrait uniquement les pages 2, 5 et 8.
+- **`3-`** → extrait de la page 3 jusqu'à la fin.
+- ☑️ Vous pouvez aussi cocher **« Regrouper toutes les pages choisies dans un seul PDF »**.
+
+> 💡 **Astuce si vous êtes sur Windows 11** : le nouveau menu clic droit de Windows 11 est raccourci. Si vous ne voyez pas PDFOneClick tout de suite, cliquez sur **« Afficher plus d'options »** tout en bas du menu (ou faites directement **`Maj` + Clic droit**).
+
+---
+
+## 🔄 Vérifier les mises à jour
+
+Ouvrez le **Menu Démarrer** → tapez **PDFOneClick** → ouvrez l'application → cliquez sur le bouton **« Vérifier les mises à jour »**. Si une nouvelle version existe, un clic suffit pour la télécharger !
+
+---
+
+## 🗑️ Désinstaller PDFOneClick (très simple)
+
+Vous pouvez retirer PDFOneClick proprement à tout moment, **sans droits administrateur** :
+- **Méthode 1** : **Paramètres Windows → Applications → Applications installées** → recherchez **PDFOneClick** → **Désinstaller**.
+- **Méthode 2** : **Menu Démarrer** → recherchez **PDFOneClick** → ouvrez la fenêtre → cliquez sur **« Désinstaller »**.
+- **Méthode 3** : double-cliquez à nouveau sur **`PDFOneClick-Setup.msi`** et choisissez **Supprimer**.
+
+---
+---
+
+# 🛠️ 2. Guide technique pour les personnels informatiques / DSI
+
+## 🔒 Architecture et sécurité
+
+PDFOneClick est conçu pour les environnements contraints (établissements scolaires, collectivités, postes sans droits administrateur) :
+
+- **Zéro binaire compilé maison (pas de `.exe` PyInstaller)** : supprime les faux positifs antivirus/ransomware liés aux bootloaders auto-extractibles.
 - **100 % natif Windows** :
-  - Moteur de script : **Windows PowerShell 5.1** (natif Windows 10/11) + **Windows Forms / GDI+** (`.NET Framework 4.8`, natif Windows 10/11).
-  - Lanceur silencieux sans console : `wscript.exe` + `launcher.vbs` (17 lignes en clair).
-  - Manipulation PDF : **`PdfSharp.dll` v1.50.5147**, récupérée directement depuis le dépôt officiel NuGet (`https://www.nuget.org/api/v2/package/PdfSharp/1.50.5147`) lors du build GitHub Actions.
-- **100 % auditable** : l'ensemble du code (`windows/app/pdfoneclick.ps1` et `windows/app/launcher.vbs`) est lisible en texte clair dans ce dépôt.
-- **Zéro élévation de privilèges** : toutes les écritures disque et registre se font exclusivement dans le profil utilisateur courant (`%LOCALAPPDATA%`, `%APPDATA%` et `HKEY_CURRENT_USER`).
-- **Traitement 100 % local (hors ligne)** : aucun fichier n'est envoyé sur Internet, aucune télémétrie, aucune connexion réseau à l'exécution.
-- **Gestion de la sélection multiple Windows** : le menu contextuel Windows invoquant un processus par fichier sélectionné (`"%1"`), `pdfoneclick.ps1` synchronise les instances via un `System.Threading.Mutex` nommé (`Local\PDFOneClick_Batch_<sha256>`) et une file temporaire dans `%TEMP%\pdfoneclick_batches\` (fenêtre de regroupement de 450 ms).
+  - Moteur : **Windows PowerShell 5.1** + **Windows Forms / GDI+** (`.NET Framework 4.8`, préinstallés sur tous les Windows 10/11).
+  - Lanceur silencieux sans console : `wscript.exe` + [`windows/app/launcher.vbs`](windows/app/launcher.vbs) (17 lignes).
+  - Traitement PDF : **`PdfSharp.dll` v1.50.5147**, récupérée directement depuis NuGet officiel (`https://www.nuget.org/api/v2/package/PdfSharp/1.50.5147`) lors du build GitHub Actions.
+  - Empaquetage : **WiX Toolset v5** ([`windows/installer/PDFOneClick.wxs`](windows/installer/PDFOneClick.wxs)) en mode `Scope="perUser"`.
+- **100 % auditable** : tout le code ([`windows/app/pdfoneclick.ps1`](windows/app/pdfoneclick.ps1)) est en texte clair dans ce dépôt.
+- **Zéro élévation de privilèges** : toutes les écritures se font uniquement dans `%LOCALAPPDATA%`, `%APPDATA%` et `HKEY_CURRENT_USER`.
+- **Zéro télémétrie / 100 % hors-ligne** : aucune connexion réseau lors des opérations PDF/images. La seule requête réseau possible est un appel manuel à l'API GitHub Releases lorsque l'utilisateur clique volontairement sur *« Vérifier les mises à jour »*.
+- **Sélection multiple Windows** : synchronisation inter-processus via `System.Threading.Mutex` (`Local\PDFOneClick_Batch_<sha256>`) et file temporaire dans `%TEMP%\pdfoneclick_batches\` (debounce 450 ms).
 
-## Fichiers installés et clés de registre modifiées
+## 📁 Empreinte disque et registre (`HKCU` uniquement)
 
-### Fichiers créés dans le profil utilisateur
+### Fichiers installés
 - `%LOCALAPPDATA%\PDFOneClick\pdfoneclick.ps1`
 - `%LOCALAPPDATA%\PDFOneClick\launcher.vbs`
 - `%LOCALAPPDATA%\PDFOneClick\lib\PdfSharp.dll`
 - `%APPDATA%\Microsoft\Windows\Start Menu\Programs\PDFOneClick.lnk`
 
-### Clés de registre créées (`HKEY_CURRENT_USER` uniquement)
-- **Menu contextuel PDF** :
-  - `HKCU\Software\Classes\SystemFileAssociations\.pdf\shell\PDFOneClick_Merge` (`MultiSelectModel = Player`)
-  - `HKCU\Software\Classes\SystemFileAssociations\.pdf\shell\PDFOneClick_Split` (`MultiSelectModel = Single`)
-- **Menu contextuel Images** (`.jpg`, `.jpeg`, `.png`, `.bmp`, `.gif`, `.tif`, `.tiff`) :
-  - `HKCU\Software\Classes\SystemFileAssociations\<ext>\shell\PDFOneClick_Img2Pdf` (`MultiSelectModel = Player`)
-- **Limite de sélection multiple Explorateur** (augmentée à `100` uniquement si absente ou `< 100`, pour permettre de fusionner plus de 15 fichiers) :
-  - `HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\MultipleInvokePromptMinimum` (`REG_DWORD = 100`)
-- **Entrée « Applications installées » Windows** :
-  - `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\PDFOneClick`
+### Clés de registre créées (`HKEY_CURRENT_USER`)
+- `HKCU\Software\Classes\SystemFileAssociations\.pdf\shell\PDFOneClick_Merge` (`MultiSelectModel = Player`)
+- `HKCU\Software\Classes\SystemFileAssociations\.pdf\shell\PDFOneClick_Split` (`MultiSelectModel = Single`)
+- `HKCU\Software\Classes\SystemFileAssociations\<ext>\shell\PDFOneClick_Img2Pdf` pour `.jpg`, `.jpeg`, `.png`, `.bmp`, `.gif`, `.tif`, `.tiff` (`MultiSelectModel = Player`)
+- `HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\MultipleInvokePromptMinimum` (`REG_DWORD = 100`, pour dépasser la limite Windows de 15 fichiers sélectionnés)
+- Entrée standard Windows Installer dans `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\...`
 
-La désinstallation supprime l'intégralité de ces fichiers et clés registre (à l'exception de `MultipleInvokePromptMinimum` qui reste sans impact).
+## 🚀 Déploiement silencieux (GPO / Intune / script de session)
 
-## Déploiement et désinstallation silencieux (GPO / Intune / script d'ouverture de session)
-
-### Avec le paquet `.msi` (`Scope="perUser"`, sans droits administrateur)
 ```powershell
-# Installation silencieuse pour l'utilisateur courant
+# Installation silencieuse pour l'utilisateur courant (sans droits admin)
 msiexec /i PDFOneClick-Setup.msi /qn
 
 # Désinstallation silencieuse
 msiexec /x PDFOneClick-Setup.msi /qn
 ```
 
-### Avec le dossier `.zip`
-```powershell
-# Installation silencieuse pour l'utilisateur courant (sans fenêtre)
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\app\pdfoneclick.ps1" install -NoGui
-
-# Désinstallation silencieuse pour l'utilisateur courant (sans fenêtre)
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\app\pdfoneclick.ps1" uninstall -NoGui
-```
-
-> **Note GPO** : le script utilise `powershell.exe -ExecutionPolicy Bypass` et `wscript.exe`. Si Windows Script Host (`wscript.exe`) est désactivé par GPO sur votre parc, il suffit de remplacer `wscript.exe "<launcher.vbs>"` par `powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -STA -File "<pdfoneclick.ps1>"` dans `PDFOneClick.wxs` / `Install-PdfOneClick`.
+> **💡 Zéro écran SmartScreen sur votre parc** : déposer `PDFOneClick-Setup.msi` sur un partage réseau interne, une clé USB ou le déployer via GPO/Intune évite le *Mark of the Web* (`Zone.Identifier`) — aucun avertissement SmartScreen n'apparaît chez les utilisateurs.
 >
-> **Éviter l'écran SmartScreen sur le parc** : distribuer `PDFOneClick-Setup.msi` via un partage réseau interne, une clé USB ou GPO/Intune (sans téléchargement navigateur par l'utilisateur) supprime le *Mark of the Web* et évite totalement l'avertissement SmartScreen.
+> **Note GPO (`wscript.exe`)** : si Windows Script Host est désactivé sur votre parc, remplacez `wscript.exe "[INSTALLFOLDER]launcher.vbs"` par `powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -STA -File "[INSTALLFOLDER]pdfoneclick.ps1"` dans [`windows/installer/PDFOneClick.wxs`](windows/installer/PDFOneClick.wxs).
 
-## Compilation et tests automatisés
+## 🧪 Build & tests automatisés
 
-Le workflow GitHub Actions [`.github/workflows/build-windows.yml`](.github/workflows/build-windows.yml) exécute à chaque push / tag sur `windows-latest` :
+Le workflow [`.github/workflows/build-windows.yml`](.github/workflows/build-windows.yml) exécute automatiquement sur `windows-latest` :
 1. Téléchargement de `PdfSharp.dll` (`1.50.5147`) depuis NuGet.
-2. Exécution de la suite de tests end-to-end [`tests/test_windows.ps1`](tests/test_windows.ps1) sous **Windows PowerShell 5.1**.
-3. Construction de `PDFOneClick-Windows.zip` et compilation de **`PDFOneClick-Setup.msi`** via **WiX Toolset v5**.
-4. Test réel d'installation et désinstallation silencieuses du `.msi` (`msiexec /i ... /qn` puis `msiexec /x ... /qn`) et publication automatique dans GitHub Releases sur tag `v*`.
+2. Suite de tests end-to-end [`tests/test_windows.ps1`](tests/test_windows.ps1) sous **Windows PowerShell 5.1** (fusion, découpage, image → PDF, multi-instances concurrent, registre `HKCU`).
+3. Compilation de `PDFOneClick-Setup.msi` (WiX v5) et test réel `msiexec /i ... /qn` puis `msiexec /x ... /qn`.
+4. Publication automatique de `PDFOneClick-Setup.msi` et `PDFOneClick-Windows.zip` dans [**Releases**](../../releases) sur chaque tag `v*`.
