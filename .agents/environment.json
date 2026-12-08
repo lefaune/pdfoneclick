@@ -1,0 +1,3 @@
+{
+  "install": "sed -i '/case \\$- in/,/esac/d' ~/.bashrc 2>/dev/null || true && sudo DEBIAN_FRONTEND=noninteractive apt-get update -y && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends poppler-utils ghostscript qpdf tesseract-ocr libreoffice-writer-nogui libreoffice-calc-nogui libreoffice-impress-nogui libcairo2 libpango-1.0-0 libpangocairo-1.0-0 libgdk-pixbuf-2.0-0 shared-mime-info fonts-dejavu-core fonts-liberation && npm install -g --no-audit --no-fund typescript tsx && uv pip install --system --no-progress fastapi 'uvicorn[standard]' pypdf weasyprint pdfplumber pytesseract pillow"
+}
