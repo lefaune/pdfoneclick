@@ -611,6 +611,34 @@ function Install-PdfOneClick {
     if (-not $currentLimit -or $currentLimit -lt $MinMultiSelect) {
         Set-ItemProperty -Path $ExplorerKey -Name "MultipleInvokePromptMinimum" -Type DWord -Value $MinMultiSelect
     }
+
+    # 4. Entrée dans "Applications installées" Windows (HKCU, sans droits admin)
+    $uninstallKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\PDFOneClick"
+    New-Item -Path $uninstallKey -Force | Out-Null
+    Set-ItemProperty -Path $uninstallKey -Name "DisplayName"     -Value "PDFOneClick"
+    Set-ItemProperty -Path $uninstallKey -Name "DisplayVersion"  -Value $AppVersion
+    Set-ItemProperty -Path $uninstallKey -Name "Publisher"       -Value "PDFOneClick (Open Source)"
+    Set-ItemProperty -Path $uninstallKey -Name "InstallLocation" -Value $InstallDir
+    Set-ItemProperty -Path $uninstallKey -Name "DisplayIcon"     -Value "shell32.dll,70"
+    Set-ItemProperty -Path $uninstallKey -Name "UninstallString" -Value "wscript.exe `"$installedLauncher`" uninstall"
+    Set-ItemProperty -Path $uninstallKey -Name "NoModify"        -Type DWord -Value 1
+    Set-ItemProperty -Path $uninstallKey -Name "NoRepair"        -Type DWord -Value 1
+
+    # 5. Raccourci dans le Menu Démarrer utilisateur (pour retrouver facilement la fenêtre ou désinstaller)
+    try {
+        $startMenuDir = [Environment]::GetFolderPath("Programs")
+        if ($startMenuDir -and (Test-Path -LiteralPath $startMenuDir)) {
+            $lnkPath = Join-Path $startMenuDir "PDFOneClick.lnk"
+            $wsh = New-Object -ComObject WScript.Shell
+            $sc  = $wsh.CreateShortcut($lnkPath)
+            $sc.TargetPath       = "wscript.exe"
+            $sc.Arguments        = "`"$installedLauncher`" gui"
+            $sc.WorkingDirectory = $InstallDir
+            $sc.IconLocation     = "shell32.dll,70"
+            $sc.Description      = "Gérer ou désinstaller PDFOneClick"
+            $sc.Save()
+        }
+    } catch {}
 }
 
 function Uninstall-PdfOneClick {
@@ -626,6 +654,19 @@ function Uninstall-PdfOneClick {
             Remove-Item -Path $imgKey -Recurse -Force
         }
     }
+    $uninstallKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\PDFOneClick"
+    if (Test-Path $uninstallKey) {
+        Remove-Item -Path $uninstallKey -Recurse -Force
+    }
+    try {
+        $startMenuDir = [Environment]::GetFolderPath("Programs")
+        if ($startMenuDir) {
+            $lnkPath = Join-Path $startMenuDir "PDFOneClick.lnk"
+            if (Test-Path -LiteralPath $lnkPath) {
+                Remove-Item -LiteralPath $lnkPath -Force -ErrorAction SilentlyContinue
+            }
+        }
+    } catch {}
     if (Test-Path -LiteralPath $InstallDir) {
         try {
             Remove-Item -LiteralPath $InstallDir -Recurse -Force -ErrorAction SilentlyContinue

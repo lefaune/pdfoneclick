@@ -126,10 +126,16 @@ try {
     Assert-True (Test-Path "HKCU:\Software\Classes\SystemFileAssociations\.pdf\shell\PDFOneClick_Split\command") "Cle registre Split creee"
     Assert-True (Test-Path "HKCU:\Software\Classes\SystemFileAssociations\.jpg\shell\PDFOneClick_Img2Pdf\command") "Cle registre Img2Pdf (.jpg) creee"
     Assert-True (Test-Path "HKCU:\Software\Classes\SystemFileAssociations\.png\shell\PDFOneClick_Img2Pdf\command") "Cle registre Img2Pdf (.png) creee"
+    Assert-True (Test-Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\PDFOneClick") "Entree Applications installees (Uninstall) creee"
+
+    $startLnk = Join-Path ([Environment]::GetFolderPath("Programs")) "PDFOneClick.lnk"
+    Assert-True (Test-Path $startLnk) "Raccourci Menu Demarrer cree"
 
     & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $Script uninstall -NoGui | Out-Null
     Assert-True (-not (Test-Path "HKCU:\Software\Classes\SystemFileAssociations\.pdf\shell\PDFOneClick_Merge")) "Cle registre Merge supprimee"
     Assert-True (-not (Test-Path "HKCU:\Software\Classes\SystemFileAssociations\.jpg\shell\PDFOneClick_Img2Pdf")) "Cle registre Img2Pdf supprimee"
+    Assert-True (-not (Test-Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\PDFOneClick")) "Entree Applications installees supprimee"
+    Assert-True (-not (Test-Path $startLnk)) "Raccourci Menu Demarrer supprime"
 
     Write-Host "`nTOUS LES TESTS WINDOWS POWERSHELL 5.1 ONT REUSSI !" -ForegroundColor Green
 } finally {
