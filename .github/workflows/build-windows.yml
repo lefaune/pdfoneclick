@@ -110,8 +110,18 @@ jobs:
           path: dist/PDFOneClick-Setup.msi
           retention-days: 30
 
+      - name: Check if SignPath signing is configured
+        id: signpath-check
+        shell: powershell
+        env:
+          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+          SIGNPATH_ORGANIZATION_ID: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+        run: |
+          $enabled = (-not [string]::IsNullOrWhiteSpace($env:SIGNPATH_API_TOKEN)) -and (-not [string]::IsNullOrWhiteSpace($env:SIGNPATH_ORGANIZATION_ID))
+          echo "enabled=$($enabled.ToString().ToLower())" >> $env:GITHUB_OUTPUT
+
       - name: Sign MSI with SignPath Foundation (when configured)
-        if: ${{ secrets.SIGNPATH_API_TOKEN != '' && vars.SIGNPATH_ORGANIZATION_ID != '' }}
+        if: steps.signpath-check.outputs.enabled == 'true'
         uses: signpath/github-action-submit-signing-request@v3
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
@@ -123,7 +133,7 @@ jobs:
           output-artifact-directory: dist/signed
 
       - name: Use signed MSI when SignPath succeeded
-        if: ${{ secrets.SIGNPATH_API_TOKEN != '' && vars.SIGNPATH_ORGANIZATION_ID != '' }}
+        if: steps.signpath-check.outputs.enabled == 'true'
         shell: powershell
         run: |
           $signed = Get-ChildItem -Path "dist\signed" -Filter "*.msi" -Recurse | Select-Object -First 1
