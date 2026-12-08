@@ -13,7 +13,10 @@
       Description="Fusionner des PDF, couper des pages et convertir des images en PDF en un clic droit."
       Manufacturer="PDFOneClick (Open Source)" />
 
-    <MajorUpgrade DowngradeErrorMessage="Une version plus récente de PDFOneClick est déjà installée." />
+    <MajorUpgrade
+      Schedule="afterInstallInitialize"
+      AllowSameVersionUpgrades="yes"
+      DowngradeErrorMessage="Une version plus récente de PDFOneClick est déjà installée." />
     <MediaTemplate EmbedCab="yes" />
 
     <Icon Id="AppIcon" SourceFile="windows\app\pdfoneclick.ico" />
@@ -41,6 +44,7 @@
       <Component Id="CmpPs1" Directory="INSTALLFOLDER" Guid="B1D2E3F4-1111-4A2B-8C3D-100000000001">
         <File Id="FilePs1" Source="windows\app\pdfoneclick.ps1" />
         <RemoveFolder Id="RemoveInstallFolder" Directory="INSTALLFOLDER" On="uninstall" />
+        <RemoveRegistryKey Id="CleanLegacyUninstallKey" Action="removeOnInstall" Root="HKCU" Key="Software\Microsoft\Windows\CurrentVersion\Uninstall\PDFOneClick" />
         <RegistryValue Root="HKCU" Key="Software\PDFOneClick" Name="InstalledPs1" Type="integer" Value="1" KeyPath="yes" />
       </Component>
 

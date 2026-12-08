@@ -23,10 +23,12 @@
 
 ## 🧭 Accès rapide
 
-- 👩‍💼 [**Vous êtes secrétaire ou utilisateur ?** → Guide simple d'installation et d'utilisation](#-1-guide-simple-pour-les-secrétaires-et-utilisateurs)
-- 🛠️ [**Vous êtes personnel informatique / DSI ?** → Documentation technique et déploiement](#-2-guide-technique-pour-les-personnels-informatiques--dsi)
+- 👩‍💼 [**Vous êtes secrétaire ou utilisateur ?** → Guide simple d'installation et d'utilisation](#guide-secretaires)
+- 🛠️ [**Vous êtes personnel informatique / DSI ?** → Documentation technique et déploiement](#guide-informatique)
 
 ---
+
+<a id="guide-secretaires"></a>
 
 # 👩‍💼 1. Guide simple pour les secrétaires et utilisateurs
 
@@ -90,6 +92,8 @@ Vous pouvez retirer PDFOneClick proprement à tout moment, **sans droits adminis
 
 ---
 ---
+
+<a id="guide-informatique"></a>
 
 # 🛠️ 2. Guide technique pour les personnels informatiques / DSI
 
