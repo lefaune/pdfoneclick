@@ -1,4 +1,4 @@
-﻿#Requires -Version 5.1
+#Requires -Version 5.1
 <#
 .SYNOPSIS
     PDFOneClick — Fusionner des PDF, couper des pages et convertir des images en PDF en un clic droit sous Windows.
@@ -606,7 +606,9 @@ function Install-PdfOneClick {
     }
 
     # Autoriser le menu contextuel au-delà de 15 fichiers sélectionnés
-    New-Item -Path $ExplorerKey -Force | Out-Null
+    if (-not (Test-Path $ExplorerKey)) {
+        New-Item -Path $ExplorerKey -Force | Out-Null
+    }
     $currentLimit = (Get-ItemProperty -Path $ExplorerKey -Name "MultipleInvokePromptMinimum" -ErrorAction SilentlyContinue).MultipleInvokePromptMinimum
     if (-not $currentLimit -or $currentLimit -lt $MinMultiSelect) {
         Set-ItemProperty -Path $ExplorerKey -Name "MultipleInvokePromptMinimum" -Type DWord -Value $MinMultiSelect
@@ -614,7 +616,9 @@ function Install-PdfOneClick {
 
     # 4. Entrée dans "Applications installées" Windows (HKCU, sans droits admin)
     $uninstallKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\PDFOneClick"
-    New-Item -Path $uninstallKey -Force | Out-Null
+    if (-not (Test-Path $uninstallKey)) {
+        New-Item -Path $uninstallKey -Force | Out-Null
+    }
     Set-ItemProperty -Path $uninstallKey -Name "DisplayName"     -Value "PDFOneClick"
     Set-ItemProperty -Path $uninstallKey -Name "DisplayVersion"  -Value $AppVersion
     Set-ItemProperty -Path $uninstallKey -Name "Publisher"       -Value "PDFOneClick (Open Source)"
