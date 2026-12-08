@@ -102,46 +102,6 @@ jobs:
           }
           Write-Host "[OK] MSI uninstalled cleanly"
 
-      - name: Upload unsigned MSI artifact (for SignPath)
-        id: upload-unsigned-msi
-        uses: actions/upload-artifact@v4
-        with:
-          name: PDFOneClick-Setup-MSI-unsigned
-          path: dist/PDFOneClick-Setup.msi
-          retention-days: 30
-
-      - name: Check if SignPath signing is configured
-        id: signpath-check
-        shell: powershell
-        env:
-          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
-          SIGNPATH_ORGANIZATION_ID: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
-        run: |
-          $enabled = (-not [string]::IsNullOrWhiteSpace($env:SIGNPATH_API_TOKEN)) -and (-not [string]::IsNullOrWhiteSpace($env:SIGNPATH_ORGANIZATION_ID))
-          echo "enabled=$($enabled.ToString().ToLower())" >> $env:GITHUB_OUTPUT
-
-      - name: Sign MSI with SignPath Foundation (when configured)
-        if: steps.signpath-check.outputs.enabled == 'true'
-        uses: signpath/github-action-submit-signing-request@v3
-        with:
-          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
-          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
-          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'pdfoneclick' }}
-          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || 'release-signing' }}
-          github-artifact-id: ${{ steps.upload-unsigned-msi.outputs.artifact-id }}
-          wait-for-completion: true
-          output-artifact-directory: dist/signed
-
-      - name: Use signed MSI when SignPath succeeded
-        if: steps.signpath-check.outputs.enabled == 'true'
-        shell: powershell
-        run: |
-          $signed = Get-ChildItem -Path "dist\signed" -Filter "*.msi" -Recurse | Select-Object -First 1
-          if (-not $signed) { throw "Signed MSI not found in dist/signed" }
-          Copy-Item -LiteralPath $signed.FullName -Destination "dist\PDFOneClick-Setup.msi" -Force
-          $sig = Get-AuthenticodeSignature "dist\PDFOneClick-Setup.msi"
-          Write-Host "MSI signature status: $($sig.Status) ($($sig.SignerCertificate.Subject))"
-
       - name: Upload final release artifacts
         uses: actions/upload-artifact@v4
         with:

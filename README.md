@@ -29,15 +29,12 @@ Cette partie explique pas à pas comment installer, utiliser et retirer PDFOneCl
 
 ## Installer PDFOneClick (en 2 clics)
 
-### Option recommandée : avec l'installeur `.msi` (1 seul fichier)
-1. Allez sur la page [**Releases**](../../releases) et téléchargez **`PDFOneClick-Setup.msi`**.
-2. **Double-cliquez sur `PDFOneClick-Setup.msi`** : l'installation se fait automatiquement en quelques secondes, sans mot de passe administrateur !
+1. Allez sur la page [**Releases**](../../releases) et téléchargez **`PDFOneClick-Setup.msi`** (un seul petit fichier d'environ 250 Ko).
+2. **Double-cliquez sur `PDFOneClick-Setup.msi`** : l'installation se termine toute seule en quelques secondes, **sans mot de passe administrateur** et **sans rien dézipper** !
 
-### Option alternative : avec le dossier `.zip`
-1. Téléchargez **`PDFOneClick-Windows.zip`** depuis [**Releases**](../../releases), puis faites un clic droit → **« Extraire tout… »**.
-2. Ouvrez le dossier extrait et **double-cliquez sur `Installer_PDFOneClick.bat`** → cliquez sur **« Installer dans le menu clic droit »**.
+> **Si Windows affiche un écran bleu « Windows a protégé votre ordinateur »** : ne vous inquiétez pas, c'est tout à fait normal pour un petit outil gratuit qui n'a pas de licence payante Microsoft. Cliquez simplement sur **« Informations complémentaires »**, puis sur **« Exécuter quand même »**. Ce message n'apparaît qu'une seule fois à l'installation, plus jamais ensuite.
 
-> **Mises à jour** : à tout moment, ouvrez **PDFOneClick** depuis le Menu Démarrer et cliquez sur **« Vérifier les mises à jour »** pour savoir si une nouvelle version est disponible sur GitHub.
+> **Mises à jour** : à tout moment, ouvrez **PDFOneClick** depuis le Menu Démarrer et cliquez sur **« Vérifier les mises à jour »** pour savoir si une nouvelle version est disponible.
 
 ## Comment l'utiliser au quotidien
 
@@ -133,20 +130,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\app\pdfoneclick.ps1" 
 ```
 
 > **Note GPO** : le script utilise `powershell.exe -ExecutionPolicy Bypass` et `wscript.exe`. Si Windows Script Host (`wscript.exe`) est désactivé par GPO sur votre parc, il suffit de remplacer `wscript.exe "<launcher.vbs>"` par `powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -STA -File "<pdfoneclick.ps1>"` dans `PDFOneClick.wxs` / `Install-PdfOneClick`.
-
-## Signature numérique automatique avec SignPath Foundation (GitHub Actions)
-
-Le workflow [`.github/workflows/build-windows.yml`](.github/workflows/build-windows.yml) intègre nativement `signpath/github-action-submit-signing-request@v3` pour signer automatiquement `PDFOneClick-Setup.msi` (supprimant ainsi l'avertissement Windows SmartScreen).
-
-Pour l'activer après validation de votre projet Open Source sur [SignPath Foundation](https://signpath.org/) :
-1. Dans **Settings → Secrets and variables → Actions → Secrets**, ajoutez :
-   - `SIGNPATH_API_TOKEN` : jeton API de votre utilisateur *Submitter* SignPath.
-2. Dans **Settings → Secrets and variables → Actions → Variables**, ajoutez :
-   - `SIGNPATH_ORGANIZATION_ID` : identifiant de votre organisation SignPath.
-   - `SIGNPATH_PROJECT_SLUG` *(optionnel, défaut `pdfoneclick`)*
-   - `SIGNPATH_SIGNING_POLICY_SLUG` *(optionnel, défaut `release-signing`)*
-
-Tant que `SIGNPATH_API_TOKEN` n'est pas renseigné, le workflow publie les paquets non signés sans erreur.
+>
+> **Éviter l'écran SmartScreen sur le parc** : distribuer `PDFOneClick-Setup.msi` via un partage réseau interne, une clé USB ou GPO/Intune (sans téléchargement navigateur par l'utilisateur) supprime le *Mark of the Web* et évite totalement l'avertissement SmartScreen.
 
 ## Compilation et tests automatisés
 
@@ -154,5 +139,4 @@ Le workflow GitHub Actions [`.github/workflows/build-windows.yml`](.github/workf
 1. Téléchargement de `PdfSharp.dll` (`1.50.5147`) depuis NuGet.
 2. Exécution de la suite de tests end-to-end [`tests/test_windows.ps1`](tests/test_windows.ps1) sous **Windows PowerShell 5.1**.
 3. Construction de `PDFOneClick-Windows.zip` et compilation de **`PDFOneClick-Setup.msi`** via **WiX Toolset v5**.
-4. Test réel d'installation et désinstallation silencieuses du `.msi` (`msiexec /i ... /qn` puis `msiexec /x ... /qn`).
-5. Signature Authenticode via **SignPath** (si configuré) et publication automatique dans GitHub Releases sur tag `v*`.
+4. Test réel d'installation et désinstallation silencieuses du `.msi` (`msiexec /i ... /qn` puis `msiexec /x ... /qn`) et publication automatique dans GitHub Releases sur tag `v*`.
