@@ -1292,8 +1292,8 @@ switch ($Action) {
         }
 
         $openFolder = $false
-        if ($NoGui -or $null -ne $Pages) {
-            $specVal       = if ($null -eq $Pages) { "" } else { $Pages }
+        if ($NoGui -or $PSBoundParameters.ContainsKey("Pages")) {
+            $specVal       = if ($PSBoundParameters.ContainsKey("Pages")) { $Pages } else { "" }
             $useSub        = -not $NoSubfolder.IsPresent
             $combineSingle = $SingleFile.IsPresent
         } else {
