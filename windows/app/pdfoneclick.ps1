@@ -609,8 +609,11 @@ function Install-PdfOneClick {
     if (-not (Test-Path $ExplorerKey)) {
         New-Item -Path $ExplorerKey -Force | Out-Null
     }
-    $currentLimit = (Get-ItemProperty -Path $ExplorerKey -Name "MultipleInvokePromptMinimum" -ErrorAction SilentlyContinue).MultipleInvokePromptMinimum
-    if (-not $currentLimit -or $currentLimit -lt $MinMultiSelect) {
+    $currentLimit = $null
+    try {
+        $currentLimit = Get-ItemPropertyValue -Path $ExplorerKey -Name "MultipleInvokePromptMinimum" -ErrorAction Stop
+    } catch {}
+    if ($null -eq $currentLimit -or [int]$currentLimit -lt $MinMultiSelect) {
         Set-ItemProperty -Path $ExplorerKey -Name "MultipleInvokePromptMinimum" -Type DWord -Value $MinMultiSelect
     }
 
