@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package
+    Name="PDFOneClick"
+    Manufacturer="PDFOneClick (Open Source)"
+    Version="$(var.Version)"
+    UpgradeCode="A7B4F2C1-8D3E-4B9A-9F12-6C5E3D2A1B09"
+    Scope="perUser"
+    Language="1036"
+    Codepage="65001">
+
+    <SummaryInformation
+      Description="Fusionner des PDF, couper des pages et convertir des images en PDF en un clic droit."
+      Manufacturer="PDFOneClick (Open Source)" />
+
+    <MajorUpgrade DowngradeErrorMessage="Une version plus récente de PDFOneClick est déjà installée." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Property Id="ARPHELPLINK" Value="https://github.com/lefaune/pdfoneclick" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/lefaune/pdfoneclick" />
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="INSTALLFOLDER" Name="PDFOneClick">
+        <Directory Id="LIBFOLDER" Name="lib" />
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder" />
+
+    <Feature Id="MainFeature" Title="PDFOneClick" Level="1">
+      <ComponentGroupRef Id="AppFiles" />
+      <ComponentGroupRef Id="ContextMenuRegistry" />
+      <ComponentGroupRef Id="StartMenuShortcuts" />
+    </Feature>
+  </Package>
+
+  <Fragment>
+    <ComponentGroup Id="AppFiles">
+      <Component Id="CmpPs1" Directory="INSTALLFOLDER" Guid="B1D2E3F4-1111-4A2B-8C3D-100000000001">
+        <File Id="FilePs1" Source="windows\app\pdfoneclick.ps1" />
+        <RemoveFolder Id="RemoveInstallFolder" Directory="INSTALLFOLDER" On="uninstall" />
+        <RegistryValue Root="HKCU" Key="Software\PDFOneClick" Name="InstalledPs1" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+
+      <Component Id="CmpVbs" Directory="INSTALLFOLDER" Guid="B1D2E3F4-1111-4A2B-8C3D-100000000002">
+        <File Id="FileVbs" Source="windows\app\launcher.vbs" />
+        <RegistryValue Root="HKCU" Key="Software\PDFOneClick" Name="InstalledVbs" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+
+      <Component Id="CmpPdfSharp" Directory="LIBFOLDER" Guid="B1D2E3F4-1111-4A2B-8C3D-100000000003">
+        <File Id="FilePdfSharp" Source="windows\app\lib\PdfSharp.dll" />
+        <RemoveFolder Id="RemoveLibFolder" Directory="LIBFOLDER" On="uninstall" />
+        <RegistryValue Root="HKCU" Key="Software\PDFOneClick" Name="InstalledPdfSharp" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+
+  <Fragment>
+    <ComponentGroup Id="ContextMenuRegistry" Directory="INSTALLFOLDER">
+      <!-- 1. PDF : Fusionner -->
+      <Component Id="RegPdfMerge" Guid="B1D2E3F4-2222-4A2B-8C3D-200000000001">
+        <RegistryKey Root="HKCU" Key="Software\Classes\SystemFileAssociations\.pdf\shell\PDFOneClick_Merge">
+          <RegistryValue Type="string" Value="Fusionner les PDF (PDFOneClick)" KeyPath="yes" />
+          <RegistryValue Name="Icon" Type="string" Value="shell32.dll,70" />
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Player" />
+        </RegistryKey>
+        <RegistryKey Root="HKCU" Key="Software\Classes\SystemFileAssociations\.pdf\shell\PDFOneClick_Merge\command">
+          <RegistryValue Type="string" Value='wscript.exe "[INSTALLFOLDER]launcher.vbs" merge "%1"' />
+        </RegistryKey>
+      </Component>
+
+      <!-- 2. PDF : Couper / Extraire -->
+      <Component Id="RegPdfSplit" Guid="B1D2E3F4-2222-4A2B-8C3D-200000000002">
+        <RegistryKey Root="HKCU" Key="Software\Classes\SystemFileAssociations\.pdf\shell\PDFOneClick_Split">
+          <RegistryValue Type="string" Value="Couper / Extraire des pages (PDFOneClick)" KeyPath="yes" />
+          <RegistryValue Name="Icon" Type="string" Value="shell32.dll,259" />
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Single" />
+        </RegistryKey>
+        <RegistryKey Root="HKCU" Key="Software\Classes\SystemFileAssociations\.pdf\shell\PDFOneClick_Split\command">
+          <RegistryValue Type="string" Value='wscript.exe "[INSTALLFOLDER]launcher.vbs" split "%1"' />
+        </RegistryKey>
+      </Component>
+
+      <!-- 3. Images -> PDF -->
+      <Component Id="RegImgJpg" Guid="B1D2E3F4-2222-4A2B-8C3D-200000000010">
+        <RegistryKey Root="HKCU" Key="Software\Classes\SystemFileAssociations\.jpg\shell\PDFOneClick_Img2Pdf">
+          <RegistryValue Type="string" Value="Convertir en PDF (PDFOneClick)" KeyPath="yes" />
+          <RegistryValue Name="Icon" Type="string" Value="shell32.dll,303" />
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Player" />
+        </RegistryKey>
+        <RegistryKey Root="HKCU" Key="Software\Classes\SystemFileAssociations\.jpg\shell\PDFOneClick_Img2Pdf\command">
+          <RegistryValue Type="string" Value='wscript.exe "[INSTALLFOLDER]launcher.vbs" img2pdf "%1"' />
+        </RegistryKey>
+      </Component>
+
+      <Component Id="RegImgJpeg" Guid="B1D2E3F4-2222-4A2B-8C3D-200000000011">
+        <RegistryKey Root="HKCU" Key="Software\Classes\SystemFileAssociations\.jpeg\shell\PDFOneClick_Img2Pdf">
+          <RegistryValue Type="string" Value="Convertir en PDF (PDFOneClick)" KeyPath="yes" />
+          <RegistryValue Name="Icon" Type="string" Value="shell32.dll,303" />
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Player" />
+        </RegistryKey>
+        <RegistryKey Root="HKCU" Key="Software\Classes\SystemFileAssociations\.jpeg\shell\PDFOneClick_Img2Pdf\command">
+          <RegistryValue Type="string" Value='wscript.exe "[INSTALLFOLDER]launcher.vbs" img2pdf "%1"' />
+        </RegistryKey>
+      </Component>
+
+      <Component Id="RegImgPng" Guid="B1D2E3F4-2222-4A2B-8C3D-200000000012">
+        <RegistryKey Root="HKCU" Key="Software\Classes\SystemFileAssociations\.png\shell\PDFOneClick_Img2Pdf">
+          <RegistryValue Type="string" Value="Convertir en PDF (PDFOneClick)" KeyPath="yes" />
+          <RegistryValue Name="Icon" Type="string" Value="shell32.dll,303" />
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Player" />
+        </RegistryKey>
+        <RegistryKey Root="HKCU" Key="Software\Classes\SystemFileAssociations\.png\shell\PDFOneClick_Img2Pdf\command">
+          <RegistryValue Type="string" Value='wscript.exe "[INSTALLFOLDER]launcher.vbs" img2pdf "%1"' />
+        </RegistryKey>
+      </Component>
+
+      <Component Id="RegImgBmp" Guid="B1D2E3F4-2222-4A2B-8C3D-200000000013">
+        <RegistryKey Root="HKCU" Key="Software\Classes\SystemFileAssociations\.bmp\shell\PDFOneClick_Img2Pdf">
+          <RegistryValue Type="string" Value="Convertir en PDF (PDFOneClick)" KeyPath="yes" />
+          <RegistryValue Name="Icon" Type="string" Value="shell32.dll,303" />
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Player" />
+        </RegistryKey>
+        <RegistryKey Root="HKCU" Key="Software\Classes\SystemFileAssociations\.bmp\shell\PDFOneClick_Img2Pdf\command">
+          <RegistryValue Type="string" Value='wscript.exe "[INSTALLFOLDER]launcher.vbs" img2pdf "%1"' />
+        </RegistryKey>
+      </Component>
+
+      <Component Id="RegImgGif" Guid="B1D2E3F4-2222-4A2B-8C3D-200000000014">
+        <RegistryKey Root="HKCU" Key="Software\Classes\SystemFileAssociations\.gif\shell\PDFOneClick_Img2Pdf">
+          <RegistryValue Type="string" Value="Convertir en PDF (PDFOneClick)" KeyPath="yes" />
+          <RegistryValue Name="Icon" Type="string" Value="shell32.dll,303" />
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Player" />
+        </RegistryKey>
+        <RegistryKey Root="HKCU" Key="Software\Classes\SystemFileAssociations\.gif\shell\PDFOneClick_Img2Pdf\command">
+          <RegistryValue Type="string" Value='wscript.exe "[INSTALLFOLDER]launcher.vbs" img2pdf "%1"' />
+        </RegistryKey>
+      </Component>
+
+      <Component Id="RegImgTif" Guid="B1D2E3F4-2222-4A2B-8C3D-200000000015">
+        <RegistryKey Root="HKCU" Key="Software\Classes\SystemFileAssociations\.tif\shell\PDFOneClick_Img2Pdf">
+          <RegistryValue Type="string" Value="Convertir en PDF (PDFOneClick)" KeyPath="yes" />
+          <RegistryValue Name="Icon" Type="string" Value="shell32.dll,303" />
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Player" />
+        </RegistryKey>
+        <RegistryKey Root="HKCU" Key="Software\Classes\SystemFileAssociations\.tif\shell\PDFOneClick_Img2Pdf\command">
+          <RegistryValue Type="string" Value='wscript.exe "[INSTALLFOLDER]launcher.vbs" img2pdf "%1"' />
+        </RegistryKey>
+      </Component>
+
+      <Component Id="RegImgTiff" Guid="B1D2E3F4-2222-4A2B-8C3D-200000000016">
+        <RegistryKey Root="HKCU" Key="Software\Classes\SystemFileAssociations\.tiff\shell\PDFOneClick_Img2Pdf">
+          <RegistryValue Type="string" Value="Convertir en PDF (PDFOneClick)" KeyPath="yes" />
+          <RegistryValue Name="Icon" Type="string" Value="shell32.dll,303" />
+          <RegistryValue Name="MultiSelectModel" Type="string" Value="Player" />
+        </RegistryKey>
+        <RegistryKey Root="HKCU" Key="Software\Classes\SystemFileAssociations\.tiff\shell\PDFOneClick_Img2Pdf\command">
+          <RegistryValue Type="string" Value='wscript.exe "[INSTALLFOLDER]launcher.vbs" img2pdf "%1"' />
+        </RegistryKey>
+      </Component>
+
+      <!-- Autoriser la sélection multiple au-delà de 15 fichiers -->
+      <Component Id="RegExplorerMulti" Guid="B1D2E3F4-2222-4A2B-8C3D-200000000020">
+        <RegistryKey Root="HKCU" Key="Software\Microsoft\Windows\CurrentVersion\Explorer">
+          <RegistryValue Name="MultipleInvokePromptMinimum" Type="integer" Value="100" KeyPath="yes" />
+        </RegistryKey>
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+
+  <Fragment>
+    <ComponentGroup Id="StartMenuShortcuts" Directory="ProgramMenuFolder">
+      <Component Id="CmpStartShortcut" Guid="B1D2E3F4-3333-4A2B-8C3D-300000000001">
+        <Shortcut
+          Id="StartMenuPdfOneClick"
+          Name="PDFOneClick"
+          Description="Ouvrir le guide et les options PDFOneClick"
+          Target="[SystemFolder]wscript.exe"
+          Arguments='"[INSTALLFOLDER]launcher.vbs" gui'
+          WorkingDirectory="INSTALLFOLDER" />
+        <RegistryValue Root="HKCU" Key="Software\PDFOneClick" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+</Wix>

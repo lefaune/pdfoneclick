@@ -1,4 +1,4 @@
-name: Build PDFOneClick (Windows natif sans .exe)
+name: Build & Sign PDFOneClick (MSI + ZIP)
 
 on:
   push:
@@ -9,14 +9,28 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: write
 
 jobs:
   build-and-test:
-    name: Test & Package PDFOneClick-Windows.zip
+    name: Test, Build MSI & Sign (SignPath)
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Determine package version
+        id: version
+        shell: powershell
+        run: |
+          $ref = "${{ github.ref_name }}"
+          if ($ref -match '^v(\d+\.\d+\.\d+)') {
+            $ver = $Matches[1]
+          } else {
+            $ver = "0.3.0"
+          }
+          echo "msi_version=$ver" >> $env:GITHUB_OUTPUT
+          Write-Host "MSI version: $ver"
 
       - name: Download official PdfSharp.dll from NuGet
         shell: powershell
@@ -38,19 +52,100 @@ jobs:
         shell: powershell
         run: |
           New-Item -ItemType Directory -Force -Path "dist" | Out-Null
-          Compress-Archive -Path "windows\*" -DestinationPath "dist\PDFOneClick-Windows.zip" -Force
+          $stage = Join-Path $env:RUNNER_TEMP "zip_stage"
+          if (Test-Path $stage) { Remove-Item -Recurse -Force $stage }
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item -Path "windows\Installer_PDFOneClick.bat" -Destination $stage
+          Copy-Item -Path "windows\Desinstaller_PDFOneClick.bat" -Destination $stage
+          Copy-Item -Path "windows\app" -Destination $stage -Recurse
+          Compress-Archive -Path "$stage\*" -DestinationPath "dist\PDFOneClick-Windows.zip" -Force
           Get-Item "dist\PDFOneClick-Windows.zip"
 
-      - name: Upload artifact
+      - name: Install WiX Toolset v5 and build per-user MSI
+        shell: powershell
+        run: |
+          dotnet tool install --global wix --version 5.0.2
+          $env:PATH = "$env:USERPROFILE\.dotnet\tools;$env:PATH"
+          wix build windows\installer\PDFOneClick.wxs `
+            -d Version=${{ steps.version.outputs.msi_version }} `
+            -o dist\PDFOneClick-Setup.msi
+          Get-Item "dist\PDFOneClick-Setup.msi"
+
+      - name: Smoke test MSI silent install and uninstall (per-user, no admin)
+        shell: powershell
+        run: |
+          $msi = (Resolve-Path "dist\PDFOneClick-Setup.msi").Path
+          $p1 = Start-Process msiexec.exe -Wait -PassThru -ArgumentList "/i `"$msi`" /qn /l*v msi_install.log"
+          if ($p1.ExitCode -ne 0) {
+            Get-Content msi_install.log -Tail 40
+            throw "MSI install failed with exit code $($p1.ExitCode)"
+          }
+
+          $installedPs1 = Join-Path $env:LOCALAPPDATA "PDFOneClick\pdfoneclick.ps1"
+          if (-not (Test-Path $installedPs1)) { throw "Installed pdfoneclick.ps1 missing!" }
+          if (-not (Test-Path "HKCU:\Software\Classes\SystemFileAssociations\.pdf\shell\PDFOneClick_Merge\command")) {
+            throw "HKCU Merge key missing after MSI install!"
+          }
+          if (-not (Test-Path "HKCU:\Software\Classes\SystemFileAssociations\.jpg\shell\PDFOneClick_Img2Pdf\command")) {
+            throw "HKCU Img2Pdf key missing after MSI install!"
+          }
+          Write-Host "[OK] MSI installed cleanly into %LOCALAPPDATA%\PDFOneClick and HKCU"
+
+          $p2 = Start-Process msiexec.exe -Wait -PassThru -ArgumentList "/x `"$msi`" /qn /l*v msi_uninstall.log"
+          if ($p2.ExitCode -ne 0) {
+            Get-Content msi_uninstall.log -Tail 40
+            throw "MSI uninstall failed with exit code $($p2.ExitCode)"
+          }
+          if (Test-Path $installedPs1) { throw "pdfoneclick.ps1 still present after MSI uninstall!" }
+          if (Test-Path "HKCU:\Software\Classes\SystemFileAssociations\.pdf\shell\PDFOneClick_Merge") {
+            throw "HKCU Merge key still present after MSI uninstall!"
+          }
+          Write-Host "[OK] MSI uninstalled cleanly"
+
+      - name: Upload unsigned MSI artifact (for SignPath)
+        id: upload-unsigned-msi
+        uses: actions/upload-artifact@v4
+        with:
+          name: PDFOneClick-Setup-MSI-unsigned
+          path: dist/PDFOneClick-Setup.msi
+          retention-days: 30
+
+      - name: Sign MSI with SignPath Foundation (when configured)
+        if: ${{ secrets.SIGNPATH_API_TOKEN != '' && vars.SIGNPATH_ORGANIZATION_ID != '' }}
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'pdfoneclick' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || 'release-signing' }}
+          github-artifact-id: ${{ steps.upload-unsigned-msi.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: dist/signed
+
+      - name: Use signed MSI when SignPath succeeded
+        if: ${{ secrets.SIGNPATH_API_TOKEN != '' && vars.SIGNPATH_ORGANIZATION_ID != '' }}
+        shell: powershell
+        run: |
+          $signed = Get-ChildItem -Path "dist\signed" -Filter "*.msi" -Recurse | Select-Object -First 1
+          if (-not $signed) { throw "Signed MSI not found in dist/signed" }
+          Copy-Item -LiteralPath $signed.FullName -Destination "dist\PDFOneClick-Setup.msi" -Force
+          $sig = Get-AuthenticodeSignature "dist\PDFOneClick-Setup.msi"
+          Write-Host "MSI signature status: $($sig.Status) ($($sig.SignerCertificate.Subject))"
+
+      - name: Upload final release artifacts
         uses: actions/upload-artifact@v4
         with:
           name: PDFOneClick-Windows
-          path: dist/PDFOneClick-Windows.zip
+          path: |
+            dist/PDFOneClick-Setup.msi
+            dist/PDFOneClick-Windows.zip
           retention-days: 90
 
       - name: Publish GitHub Release on tag
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/PDFOneClick-Windows.zip
+          files: |
+            dist/PDFOneClick-Setup.msi
+            dist/PDFOneClick-Windows.zip
           generate_release_notes: true

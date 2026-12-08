@@ -26,8 +26,9 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
-$AppVersion      = "0.2.0"
-$ScriptDir       = Split-Path -Parent $MyInvocation.MyCommand.Path
+$AppVersion             = "0.3.0"
+$GitHubLatestReleaseApi = "https://api.github.com/repos/lefaune/pdfoneclick/releases/latest"
+$ScriptDir              = Split-Path -Parent $MyInvocation.MyCommand.Path
 $DllPath         = Join-Path $ScriptDir "lib\PdfSharp.dll"
 $InstallDir      = Join-Path $env:LOCALAPPDATA "PDFOneClick"
 $PdfShellBaseKey = "HKCU:\Software\Classes\SystemFileAssociations\.pdf\shell"
@@ -935,14 +936,58 @@ function Show-InstallerGui {
         $panel.Controls.Add($dLbl)
     }
 
-    # Note Windows 11
+    # Note Windows 11 + bouton Vérifier les mises à jour
     $lblWin11 = New-Object System.Windows.Forms.Label
-    $lblWin11.Text = "Astuce Windows 11 : si les options n'apparaissent pas directement au clic droit, cliquez sur « Afficher plus d'options » (ou faites Maj + Clic droit)."
-    $lblWin11.Font = New-Object System.Drawing.Font("Segoe UI", 8.2)
+    $lblWin11.Text = "Astuce Windows 11 : clic droit -> « Afficher plus d'options » (ou Maj + Clic droit)."
+    $lblWin11.Font = New-Object System.Drawing.Font("Segoe UI", 8.1)
     $lblWin11.ForeColor = $cMuted
-    $lblWin11.Location = New-Object System.Drawing.Point(22, 472)
-    $lblWin11.Size = New-Object System.Drawing.Size(536, 34)
+    $lblWin11.Location = New-Object System.Drawing.Point(22, 476)
+    $lblWin11.Size = New-Object System.Drawing.Size(370, 30)
     $form.Controls.Add($lblWin11)
+
+    $btnUpdate = New-Object System.Windows.Forms.Button
+    $btnUpdate.Text = "Vérifier les mises à jour"
+    $btnUpdate.Location = New-Object System.Drawing.Point(398, 472)
+    $btnUpdate.Size = New-Object System.Drawing.Size(160, 30)
+    $btnUpdate.FlatStyle = [System.Windows.Forms.FlatStyle]::Flat
+    $btnUpdate.FlatAppearance.BorderColor = [System.Drawing.Color]::FromArgb(203, 213, 225)
+    $btnUpdate.BackColor = [System.Drawing.Color]::White
+    $btnUpdate.ForeColor = $cInfoFg
+    $btnUpdate.Font = New-Object System.Drawing.Font("Segoe UI", 8.5, [System.Drawing.FontStyle]::Bold)
+    $btnUpdate.Cursor = [System.Windows.Forms.Cursors]::Hand
+    $form.Controls.Add($btnUpdate)
+
+    $btnUpdate.Add_Click({
+        $btnUpdate.Enabled = $false
+        $btnUpdate.Text = "Vérification..."
+        [System.Windows.Forms.Application]::DoEvents()
+        try {
+            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+            $headers = @{ "User-Agent" = "PDFOneClick/$AppVersion" }
+            $resp = Invoke-RestMethod -Uri $GitHubLatestReleaseApi -Headers $headers -TimeoutSec 6 -ErrorAction Stop
+            $tag = ([string]$resp.tag_name).TrimStart("v", "V")
+            $latestVer  = [version]$tag
+            $currentVer = [version]$AppVersion
+            if ($latestVer -gt $currentVer) {
+                $ans = [System.Windows.Forms.MessageBox]::Show(
+                    "Une nouvelle version de PDFOneClick (v$tag) est disponible sur GitHub !`n(Vous utilisez actuellement la version v$AppVersion.)`n`nVoulez-vous ouvrir la page de téléchargement ?",
+                    "Mise à jour disponible — PDFOneClick",
+                    [System.Windows.Forms.MessageBoxButtons]::YesNo,
+                    [System.Windows.Forms.MessageBoxIcon]::Information
+                )
+                if ($ans -eq [System.Windows.Forms.DialogResult]::Yes -and $resp.html_url) {
+                    Start-Process $resp.html_url
+                }
+            } else {
+                Show-InfoBox "PDFOneClick est à jour" "Bravo ! Vous utilisez déjà la dernière version (v$AppVersion)."
+            }
+        } catch {
+            Show-InfoBox "Vérification impossible" "Impossible de contacter GitHub pour le moment (poste hors-ligne ou proxy réseau).`n`nVous pouvez vérifier manuellement sur :`nhttps://github.com/lefaune/pdfoneclick/releases"
+        } finally {
+            $btnUpdate.Text = "Vérifier les mises à jour"
+            $btnUpdate.Enabled = $true
+        }
+    })
 
     $refreshStatus = {
         param([string]$Mode = "auto", [string]$CustomHead = "", [string]$CustomDesc = "")

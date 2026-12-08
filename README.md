@@ -27,13 +27,17 @@
 
 Cette partie explique pas à pas comment installer, utiliser et retirer PDFOneClick sur votre ordinateur de travail, **sans avoir besoin d'appeler l'informatique ni de mot de passe administrateur**.
 
-## Installer PDFOneClick (en 3 étapes)
+## Installer PDFOneClick (en 2 clics)
 
-1. **Téléchargez le dossier** : allez sur la page [**Releases**](../../releases) et cliquez sur **`PDFOneClick-Windows.zip`** (tout petit fichier d'environ 230 Ko).
-2. **Extrayez le dossier** : faites un clic droit sur `PDFOneClick-Windows.zip` → cliquez sur **« Extraire tout… »** → **« Extraire »**.
-3. **Lancez l'installation** : ouvrez le dossier extrait et **double-cliquez sur `Installer_PDFOneClick.bat`**.
-   - Une fenêtre colorée s'ouvre : cliquez sur le gros bouton vert **« Installer dans le menu clic droit »**.
-   - Dès que le message **« Bravo ! Installation réussie ! »** s'affiche, vous pouvez fermer la fenêtre (et même supprimer le fichier ZIP téléchargé si vous voulez).
+### Option recommandée : avec l'installeur `.msi` (1 seul fichier)
+1. Allez sur la page [**Releases**](../../releases) et téléchargez **`PDFOneClick-Setup.msi`**.
+2. **Double-cliquez sur `PDFOneClick-Setup.msi`** : l'installation se fait automatiquement en quelques secondes, sans mot de passe administrateur !
+
+### Option alternative : avec le dossier `.zip`
+1. Téléchargez **`PDFOneClick-Windows.zip`** depuis [**Releases**](../../releases), puis faites un clic droit → **« Extraire tout… »**.
+2. Ouvrez le dossier extrait et **double-cliquez sur `Installer_PDFOneClick.bat`** → cliquez sur **« Installer dans le menu clic droit »**.
+
+> **Mises à jour** : à tout moment, ouvrez **PDFOneClick** depuis le Menu Démarrer et cliquez sur **« Vérifier les mises à jour »** pour savoir si une nouvelle version est disponible sur GitHub.
 
 ## Comment l'utiliser au quotidien
 
@@ -108,10 +112,18 @@ PDFOneClick a été conçu pour les environnements contraints (établissements s
 
 La désinstallation supprime l'intégralité de ces fichiers et clés registre (à l'exception de `MultipleInvokePromptMinimum` qui reste sans impact).
 
-## Déploiement et désinstallation silencieux (GPO / script d'ouverture de session)
+## Déploiement et désinstallation silencieux (GPO / Intune / script d'ouverture de session)
 
-Après extraction de `PDFOneClick-Windows.zip` (par exemple sur un partage réseau ou en local) :
+### Avec le paquet `.msi` (`Scope="perUser"`, sans droits administrateur)
+```powershell
+# Installation silencieuse pour l'utilisateur courant
+msiexec /i PDFOneClick-Setup.msi /qn
 
+# Désinstallation silencieuse
+msiexec /x PDFOneClick-Setup.msi /qn
+```
+
+### Avec le dossier `.zip`
 ```powershell
 # Installation silencieuse pour l'utilisateur courant (sans fenêtre)
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\app\pdfoneclick.ps1" install -NoGui
@@ -120,16 +132,27 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\app\pdfoneclick.ps1" 
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\app\pdfoneclick.ps1" uninstall -NoGui
 ```
 
-> **Note GPO** : le script utilise `powershell.exe -ExecutionPolicy Bypass` et `wscript.exe`. Si Windows Script Host (`wscript.exe`) est désactivé par GPO sur votre parc, il suffit de remplacer `wscript.exe "<launcher.vbs>"` par `powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -STA -File "<pdfoneclick.ps1>"` dans `Install-PdfOneClick`.
+> **Note GPO** : le script utilise `powershell.exe -ExecutionPolicy Bypass` et `wscript.exe`. Si Windows Script Host (`wscript.exe`) est désactivé par GPO sur votre parc, il suffit de remplacer `wscript.exe "<launcher.vbs>"` par `powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -STA -File "<pdfoneclick.ps1>"` dans `PDFOneClick.wxs` / `Install-PdfOneClick`.
+
+## Signature numérique automatique avec SignPath Foundation (GitHub Actions)
+
+Le workflow [`.github/workflows/build-windows.yml`](.github/workflows/build-windows.yml) intègre nativement `signpath/github-action-submit-signing-request@v3` pour signer automatiquement `PDFOneClick-Setup.msi` (supprimant ainsi l'avertissement Windows SmartScreen).
+
+Pour l'activer après validation de votre projet Open Source sur [SignPath Foundation](https://signpath.org/) :
+1. Dans **Settings → Secrets and variables → Actions → Secrets**, ajoutez :
+   - `SIGNPATH_API_TOKEN` : jeton API de votre utilisateur *Submitter* SignPath.
+2. Dans **Settings → Secrets and variables → Actions → Variables**, ajoutez :
+   - `SIGNPATH_ORGANIZATION_ID` : identifiant de votre organisation SignPath.
+   - `SIGNPATH_PROJECT_SLUG` *(optionnel, défaut `pdfoneclick`)*
+   - `SIGNPATH_SIGNING_POLICY_SLUG` *(optionnel, défaut `release-signing`)*
+
+Tant que `SIGNPATH_API_TOKEN` n'est pas renseigné, le workflow publie les paquets non signés sans erreur.
 
 ## Compilation et tests automatisés
 
 Le workflow GitHub Actions [`.github/workflows/build-windows.yml`](.github/workflows/build-windows.yml) exécute à chaque push / tag sur `windows-latest` :
 1. Téléchargement de `PdfSharp.dll` (`1.50.5147`) depuis NuGet.
-2. Exécution de la suite de tests end-to-end [`tests/test_windows.ps1`](tests/test_windows.ps1) sous **Windows PowerShell 5.1** :
-   - Fusion multi-PDF (tri naturel + non-écrasement)
-   - Découpage page par page + plages personnalisées
-   - Conversion image unique et multi-images → PDF
-   - Regroupement multi-instances concurrent (3 processus simultanés)
-   - Installation et désinstallation complètes dans `HKCU` (menu contextuel, entrée `Uninstall`, raccourci Menu Démarrer)
-3. Empaquetage de `PDFOneClick-Windows.zip` et publication automatique dans GitHub Releases sur tag `v*`.
+2. Exécution de la suite de tests end-to-end [`tests/test_windows.ps1`](tests/test_windows.ps1) sous **Windows PowerShell 5.1**.
+3. Construction de `PDFOneClick-Windows.zip` et compilation de **`PDFOneClick-Setup.msi`** via **WiX Toolset v5**.
+4. Test réel d'installation et désinstallation silencieuses du `.msi` (`msiexec /i ... /qn` puis `msiexec /x ... /qn`).
+5. Signature Authenticode via **SignPath** (si configuré) et publication automatique dans GitHub Releases sur tag `v*`.
