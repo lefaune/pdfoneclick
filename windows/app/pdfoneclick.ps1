@@ -26,10 +26,11 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
-$AppVersion             = "0.3.0"
+$AppVersion             = "0.4.0"
 $GitHubLatestReleaseApi = "https://api.github.com/repos/lefaune/pdfoneclick/releases/latest"
 $ScriptDir              = Split-Path -Parent $MyInvocation.MyCommand.Path
-$DllPath         = Join-Path $ScriptDir "lib\PdfSharp.dll"
+$DllPath                = Join-Path $ScriptDir "lib\PdfSharp.dll"
+$IconPath               = Join-Path $ScriptDir "pdfoneclick.ico"
 $InstallDir      = Join-Path $env:LOCALAPPDATA "PDFOneClick"
 $PdfShellBaseKey = "HKCU:\Software\Classes\SystemFileAssociations\.pdf\shell"
 $MergeKeyName    = "PDFOneClick_Merge"
@@ -568,6 +569,9 @@ function Install-PdfOneClick {
         Copy-Item -LiteralPath $srcScript   -Destination (Join-Path $InstallDir "pdfoneclick.ps1") -Force
         Copy-Item -LiteralPath $srcLauncher -Destination (Join-Path $InstallDir "launcher.vbs") -Force
         Copy-Item -LiteralPath $DllPath     -Destination (Join-Path $destLib "PdfSharp.dll") -Force
+        if (Test-Path -LiteralPath $IconPath) {
+            Copy-Item -LiteralPath $IconPath -Destination (Join-Path $InstallDir "pdfoneclick.ico") -Force
+        }
     }
 
     # Supprime le Mark of the Web (Zone.Identifier) sur les fichiers installés
@@ -576,13 +580,15 @@ function Install-PdfOneClick {
     }
 
     $installedLauncher = Join-Path $InstallDir "launcher.vbs"
+    $installedIcon     = Join-Path $InstallDir "pdfoneclick.ico"
+    $menuIcon          = if (Test-Path -LiteralPath $installedIcon) { $installedIcon } else { "shell32.dll,70" }
 
     # 1. PDF : Fusionner les PDF (sélection multiple)
     $mergeKey    = Join-Path $PdfShellBaseKey $MergeKeyName
     $mergeCmdKey = Join-Path $mergeKey "command"
     New-Item -Path $mergeCmdKey -Force | Out-Null
     Set-ItemProperty -Path $mergeKey    -Name "(Default)"        -Value "Fusionner les PDF (PDFOneClick)"
-    Set-ItemProperty -Path $mergeKey    -Name "Icon"             -Value "shell32.dll,70"
+    Set-ItemProperty -Path $mergeKey    -Name "Icon"             -Value $menuIcon
     Set-ItemProperty -Path $mergeKey    -Name "MultiSelectModel" -Value "Player"
     Set-ItemProperty -Path $mergeCmdKey -Name "(Default)"        -Value "wscript.exe `"$installedLauncher`" merge `"%1`""
 
@@ -591,7 +597,7 @@ function Install-PdfOneClick {
     $splitCmdKey = Join-Path $splitKey "command"
     New-Item -Path $splitCmdKey -Force | Out-Null
     Set-ItemProperty -Path $splitKey    -Name "(Default)"        -Value "Couper / Extraire des pages (PDFOneClick)"
-    Set-ItemProperty -Path $splitKey    -Name "Icon"             -Value "shell32.dll,259"
+    Set-ItemProperty -Path $splitKey    -Name "Icon"             -Value $menuIcon
     Set-ItemProperty -Path $splitKey    -Name "MultiSelectModel" -Value "Single"
     Set-ItemProperty -Path $splitCmdKey -Name "(Default)"        -Value "wscript.exe `"$installedLauncher`" split `"%1`""
 
@@ -601,7 +607,7 @@ function Install-PdfOneClick {
         $imgCmdKey = Join-Path $imgKey "command"
         New-Item -Path $imgCmdKey -Force | Out-Null
         Set-ItemProperty -Path $imgKey    -Name "(Default)"        -Value "Convertir en PDF (PDFOneClick)"
-        Set-ItemProperty -Path $imgKey    -Name "Icon"             -Value "shell32.dll,303"
+        Set-ItemProperty -Path $imgKey    -Name "Icon"             -Value $menuIcon
         Set-ItemProperty -Path $imgKey    -Name "MultiSelectModel" -Value "Player"
         Set-ItemProperty -Path $imgCmdKey -Name "(Default)"        -Value "wscript.exe `"$installedLauncher`" img2pdf `"%1`""
     }
@@ -627,7 +633,7 @@ function Install-PdfOneClick {
     Set-ItemProperty -Path $uninstallKey -Name "DisplayVersion"  -Value $AppVersion
     Set-ItemProperty -Path $uninstallKey -Name "Publisher"       -Value "PDFOneClick (Open Source)"
     Set-ItemProperty -Path $uninstallKey -Name "InstallLocation" -Value $InstallDir
-    Set-ItemProperty -Path $uninstallKey -Name "DisplayIcon"     -Value "shell32.dll,70"
+    Set-ItemProperty -Path $uninstallKey -Name "DisplayIcon"     -Value $menuIcon
     Set-ItemProperty -Path $uninstallKey -Name "UninstallString" -Value "wscript.exe `"$installedLauncher`" uninstall"
     Set-ItemProperty -Path $uninstallKey -Name "NoModify"        -Type DWord -Value 1
     Set-ItemProperty -Path $uninstallKey -Name "NoRepair"        -Type DWord -Value 1
@@ -642,7 +648,7 @@ function Install-PdfOneClick {
             $sc.TargetPath       = "wscript.exe"
             $sc.Arguments        = "`"$installedLauncher`" gui"
             $sc.WorkingDirectory = $InstallDir
-            $sc.IconLocation     = "shell32.dll,70"
+            $sc.IconLocation     = $menuIcon
             $sc.Description      = "Gérer ou désinstaller PDFOneClick"
             $sc.Save()
         }
@@ -767,6 +773,9 @@ function Show-InstallerGui {
     $form.MaximizeBox = $false
     $form.BackColor = $cBg
     $form.Font = New-Object System.Drawing.Font("Segoe UI", 9.5)
+    if (Test-Path -LiteralPath $IconPath) {
+        try { $form.Icon = New-Object System.Drawing.Icon($IconPath) } catch {}
+    }
 
     # En-tête en dégradé joyeux + bulles décoratives douces
     $header = New-Object System.Windows.Forms.Panel
@@ -1064,6 +1073,9 @@ function Show-SplitDialog([string]$FileName, [int]$TotalPages) {
     $form.TopMost = $true
     $form.BackColor = $cBg
     $form.Font = New-Object System.Drawing.Font("Segoe UI", 9.5)
+    if (Test-Path -LiteralPath $IconPath) {
+        try { $form.Icon = New-Object System.Drawing.Icon($IconPath) } catch {}
+    }
 
     # En-tête dégradé
     $header = New-Object System.Windows.Forms.Panel

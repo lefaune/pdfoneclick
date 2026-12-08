@@ -1,6 +1,8 @@
 <div align="center">
 
-# 📄✨ PDFOneClick
+<img src="assets/pdfoneclick-icon.png" alt="Icône PDFOneClick" width="96" height="96" />
+
+# PDFOneClick
 
 ### Fusionner des PDF, découper des pages et transformer des images en PDF d'un simple clic droit sous Windows !
 

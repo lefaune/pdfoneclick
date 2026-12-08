@@ -16,6 +16,8 @@
     <MajorUpgrade DowngradeErrorMessage="Une version plus récente de PDFOneClick est déjà installée." />
     <MediaTemplate EmbedCab="yes" />
 
+    <Icon Id="AppIcon" SourceFile="windows\app\pdfoneclick.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon" />
     <Property Id="ARPHELPLINK" Value="https://github.com/lefaune/pdfoneclick" />
     <Property Id="ARPURLINFOABOUT" Value="https://github.com/lefaune/pdfoneclick" />
 
@@ -47,6 +49,11 @@
         <RegistryValue Root="HKCU" Key="Software\PDFOneClick" Name="InstalledVbs" Type="integer" Value="1" KeyPath="yes" />
       </Component>
 
+      <Component Id="CmpIcon" Directory="INSTALLFOLDER" Guid="B1D2E3F4-1111-4A2B-8C3D-100000000004">
+        <File Id="FileIcon" Source="windows\app\pdfoneclick.ico" />
+        <RegistryValue Root="HKCU" Key="Software\PDFOneClick" Name="InstalledIcon" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+
       <Component Id="CmpPdfSharp" Directory="LIBFOLDER" Guid="B1D2E3F4-1111-4A2B-8C3D-100000000003">
         <File Id="FilePdfSharp" Source="windows\app\lib\PdfSharp.dll" />
         <RemoveFolder Id="RemoveLibFolder" Directory="LIBFOLDER" On="uninstall" />
@@ -61,7 +68,7 @@
       <Component Id="RegPdfMerge" Guid="B1D2E3F4-2222-4A2B-8C3D-200000000001">
         <RegistryKey Root="HKCU" Key="Software\Classes\SystemFileAssociations\.pdf\shell\PDFOneClick_Merge">
           <RegistryValue Type="string" Value="Fusionner les PDF (PDFOneClick)" KeyPath="yes" />
-          <RegistryValue Name="Icon" Type="string" Value="shell32.dll,70" />
+          <RegistryValue Name="Icon" Type="string" Value="[INSTALLFOLDER]pdfoneclick.ico" />
           <RegistryValue Name="MultiSelectModel" Type="string" Value="Player" />
         </RegistryKey>
         <RegistryKey Root="HKCU" Key="Software\Classes\SystemFileAssociations\.pdf\shell\PDFOneClick_Merge\command">
@@ -73,7 +80,7 @@
       <Component Id="RegPdfSplit" Guid="B1D2E3F4-2222-4A2B-8C3D-200000000002">
         <RegistryKey Root="HKCU" Key="Software\Classes\SystemFileAssociations\.pdf\shell\PDFOneClick_Split">
           <RegistryValue Type="string" Value="Couper / Extraire des pages (PDFOneClick)" KeyPath="yes" />
-          <RegistryValue Name="Icon" Type="string" Value="shell32.dll,259" />
+          <RegistryValue Name="Icon" Type="string" Value="[INSTALLFOLDER]pdfoneclick.ico" />
           <RegistryValue Name="MultiSelectModel" Type="string" Value="Single" />
         </RegistryKey>
         <RegistryKey Root="HKCU" Key="Software\Classes\SystemFileAssociations\.pdf\shell\PDFOneClick_Split\command">
@@ -85,7 +92,7 @@
       <Component Id="RegImgJpg" Guid="B1D2E3F4-2222-4A2B-8C3D-200000000010">
         <RegistryKey Root="HKCU" Key="Software\Classes\SystemFileAssociations\.jpg\shell\PDFOneClick_Img2Pdf">
           <RegistryValue Type="string" Value="Convertir en PDF (PDFOneClick)" KeyPath="yes" />
-          <RegistryValue Name="Icon" Type="string" Value="shell32.dll,303" />
+          <RegistryValue Name="Icon" Type="string" Value="[INSTALLFOLDER]pdfoneclick.ico" />
           <RegistryValue Name="MultiSelectModel" Type="string" Value="Player" />
         </RegistryKey>
         <RegistryKey Root="HKCU" Key="Software\Classes\SystemFileAssociations\.jpg\shell\PDFOneClick_Img2Pdf\command">
@@ -96,7 +103,7 @@
       <Component Id="RegImgJpeg" Guid="B1D2E3F4-2222-4A2B-8C3D-200000000011">
         <RegistryKey Root="HKCU" Key="Software\Classes\SystemFileAssociations\.jpeg\shell\PDFOneClick_Img2Pdf">
           <RegistryValue Type="string" Value="Convertir en PDF (PDFOneClick)" KeyPath="yes" />
-          <RegistryValue Name="Icon" Type="string" Value="shell32.dll,303" />
+          <RegistryValue Name="Icon" Type="string" Value="[INSTALLFOLDER]pdfoneclick.ico" />
           <RegistryValue Name="MultiSelectModel" Type="string" Value="Player" />
         </RegistryKey>
         <RegistryKey Root="HKCU" Key="Software\Classes\SystemFileAssociations\.jpeg\shell\PDFOneClick_Img2Pdf\command">
@@ -107,7 +114,7 @@
       <Component Id="RegImgPng" Guid="B1D2E3F4-2222-4A2B-8C3D-200000000012">
         <RegistryKey Root="HKCU" Key="Software\Classes\SystemFileAssociations\.png\shell\PDFOneClick_Img2Pdf">
           <RegistryValue Type="string" Value="Convertir en PDF (PDFOneClick)" KeyPath="yes" />
-          <RegistryValue Name="Icon" Type="string" Value="shell32.dll,303" />
+          <RegistryValue Name="Icon" Type="string" Value="[INSTALLFOLDER]pdfoneclick.ico" />
           <RegistryValue Name="MultiSelectModel" Type="string" Value="Player" />
         </RegistryKey>
         <RegistryKey Root="HKCU" Key="Software\Classes\SystemFileAssociations\.png\shell\PDFOneClick_Img2Pdf\command">
@@ -118,7 +125,7 @@
       <Component Id="RegImgBmp" Guid="B1D2E3F4-2222-4A2B-8C3D-200000000013">
         <RegistryKey Root="HKCU" Key="Software\Classes\SystemFileAssociations\.bmp\shell\PDFOneClick_Img2Pdf">
           <RegistryValue Type="string" Value="Convertir en PDF (PDFOneClick)" KeyPath="yes" />
-          <RegistryValue Name="Icon" Type="string" Value="shell32.dll,303" />
+          <RegistryValue Name="Icon" Type="string" Value="[INSTALLFOLDER]pdfoneclick.ico" />
           <RegistryValue Name="MultiSelectModel" Type="string" Value="Player" />
         </RegistryKey>
         <RegistryKey Root="HKCU" Key="Software\Classes\SystemFileAssociations\.bmp\shell\PDFOneClick_Img2Pdf\command">
@@ -129,7 +136,7 @@
       <Component Id="RegImgGif" Guid="B1D2E3F4-2222-4A2B-8C3D-200000000014">
         <RegistryKey Root="HKCU" Key="Software\Classes\SystemFileAssociations\.gif\shell\PDFOneClick_Img2Pdf">
           <RegistryValue Type="string" Value="Convertir en PDF (PDFOneClick)" KeyPath="yes" />
-          <RegistryValue Name="Icon" Type="string" Value="shell32.dll,303" />
+          <RegistryValue Name="Icon" Type="string" Value="[INSTALLFOLDER]pdfoneclick.ico" />
           <RegistryValue Name="MultiSelectModel" Type="string" Value="Player" />
         </RegistryKey>
         <RegistryKey Root="HKCU" Key="Software\Classes\SystemFileAssociations\.gif\shell\PDFOneClick_Img2Pdf\command">
@@ -140,7 +147,7 @@
       <Component Id="RegImgTif" Guid="B1D2E3F4-2222-4A2B-8C3D-200000000015">
         <RegistryKey Root="HKCU" Key="Software\Classes\SystemFileAssociations\.tif\shell\PDFOneClick_Img2Pdf">
           <RegistryValue Type="string" Value="Convertir en PDF (PDFOneClick)" KeyPath="yes" />
-          <RegistryValue Name="Icon" Type="string" Value="shell32.dll,303" />
+          <RegistryValue Name="Icon" Type="string" Value="[INSTALLFOLDER]pdfoneclick.ico" />
           <RegistryValue Name="MultiSelectModel" Type="string" Value="Player" />
         </RegistryKey>
         <RegistryKey Root="HKCU" Key="Software\Classes\SystemFileAssociations\.tif\shell\PDFOneClick_Img2Pdf\command">
@@ -151,7 +158,7 @@
       <Component Id="RegImgTiff" Guid="B1D2E3F4-2222-4A2B-8C3D-200000000016">
         <RegistryKey Root="HKCU" Key="Software\Classes\SystemFileAssociations\.tiff\shell\PDFOneClick_Img2Pdf">
           <RegistryValue Type="string" Value="Convertir en PDF (PDFOneClick)" KeyPath="yes" />
-          <RegistryValue Name="Icon" Type="string" Value="shell32.dll,303" />
+          <RegistryValue Name="Icon" Type="string" Value="[INSTALLFOLDER]pdfoneclick.ico" />
           <RegistryValue Name="MultiSelectModel" Type="string" Value="Player" />
         </RegistryKey>
         <RegistryKey Root="HKCU" Key="Software\Classes\SystemFileAssociations\.tiff\shell\PDFOneClick_Img2Pdf\command">
@@ -177,7 +184,8 @@
           Description="Ouvrir le guide et les options PDFOneClick"
           Target="[SystemFolder]wscript.exe"
           Arguments='"[INSTALLFOLDER]launcher.vbs" gui'
-          WorkingDirectory="INSTALLFOLDER" />
+          WorkingDirectory="INSTALLFOLDER"
+          Icon="AppIcon" />
         <RegistryValue Root="HKCU" Key="Software\PDFOneClick" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
       </Component>
     </ComponentGroup>
